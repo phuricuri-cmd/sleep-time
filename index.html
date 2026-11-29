@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eae6d8">
+  <meta name="description" content="SLEEP TIME — личный планировщик сна, ориентиры циклов и дневник пробуждений.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>SLEEP TIME / ANKO</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-symbol" aria-hidden="true">☾</div>
+      <div class="brand-title"><strong>SLEEP TIME</strong><small>PERSONAL SLEEP PLANNER / v0.1</small></div>
+      <button id="themeButton" class="icon-btn" type="button" title="Переключить оформление" aria-label="Переключить оформление">◐</button>
+    </header>
+    <div class="menu-strip"><span>FILE</span><span>EDIT</span><span>SLEEP</span><span>HELP</span><span class="menu-right" id="clockLocal">LOCAL MODE</span></div>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">A LITTLE SPACE FOR BETTER MORNINGS</p>
+        <h1>Пусть утро будет <em>помягче.</em></h1>
+        <p class="subcopy">Планируй сон, изучай ориентиры циклов и замечай, после каких ночей тебе легче вставать.</p>
+      </section>
+      <nav class="tabs" aria-label="Разделы">
+        <button class="tab active" data-tab="plan" aria-current="page">☾ План</button>
+        <button class="tab" data-tab="cycles">⌁ Циклы</button>
+        <button class="tab" data-tab="journal">▦ Дневник</button>
+        <button class="tab" data-tab="settings">⚙ Данные</button>
+      </nav>
+
+      <section id="tab-plan" class="pane active" aria-labelledby="plan-title">
+        <div class="pane-head"><div><p class="eyebrow">01 / THE NIGHT PLAN</p><h2 id="plan-title">План на ночь</h2></div><div class="tiny-stamp">✦ YOUR RITUAL</div></div>
+        <div class="preset-row" role="group" aria-label="Тип дня">
+          <button type="button" class="preset active" data-profile="work">▣ Рабочий день</button>
+          <button type="button" class="preset" data-profile="off">☼ Выходной</button>
+        </div>
+        <div class="work-grid">
+          <div class="form-card">
+            <div class="control-row"><label for="wakeTime">Во сколько встать</label><input id="wakeTime" type="time" value="07:30" step="60"></div>
+            <div class="control-row"><label for="sleepGoal">Сколько хочешь спать</label><select id="sleepGoal"><option value="420">7 часов</option><option value="450">7 ч 30 мин</option><option value="480" selected>8 часов</option><option value="510">8 ч 30 мин</option><option value="540">9 часов</option></select></div>
+            <div class="control-row"><label for="latency">Время на засыпание</label><select id="latency"><option value="10">10 минут</option><option value="15">15 минут</option><option value="20" selected>20 минут</option><option value="30">30 минут</option><option value="45">45 минут</option><option value="60">60 минут</option></select></div>
+            <div class="control-row"><label for="winddown">Ритуал перед сном</label><select id="winddown"><option value="15">15 минут</option><option value="30">30 минут</option><option value="45" selected>45 минут</option><option value="60">60 минут</option></select></div>
+            <div class="control-row last"><label for="wakeWindow">Гибкое окно подъёма</label><select id="wakeWindow"><option value="0">Без окна</option><option value="15" selected>15 минут</option><option value="30">30 минут</option></select></div>
+          </div>
+          <div class="result-card" id="planResult" aria-live="polite">
+            <div class="result-heading"><span>☆ ТВОЙ ПЛАН</span><span id="resultProfile">WORK DAY</span></div>
+            <div class="big-time" id="resultBed">23:10</div>
+            <p class="big-label">время лечь в кровать</p>
+            <div class="time-rows">
+              <div><span>☕ Начать подготовку</span><strong id="resultWind">22:25</strong></div>
+              <div><span>☾ Ожидаемое засыпание</span><strong id="resultAsleep">23:30</strong></div>
+              <div><span>☼ Подъём</span><strong id="resultWake">07:30</strong></div>
+              <div><span>⌁ Гибкое окно</span><strong id="resultWindow">07:15–07:30</strong></div>
+            </div>
+            <div class="result-footer" id="resultDescription">Цель — 8 часов сна</div>
+          </div>
+        </div>
+        <div class="action-bar"><button type="button" class="primary" id="pngPlan">▧ Сохранить план в PNG</button><button type="button" id="copyPlan">⧉ Скопировать</button><button type="button" id="sharePlan">↗ Поделиться</button></div>
+        <p class="info-line"><span class="info-icon">i</span> Гибкое окно — не датчик фаз: поставь надёжный системный будильник на <strong id="realAlarm">07:30</strong>. Если проснёшься сама чуть раньше и чувствуешь себя бодрой — можно вставать.</p>
+      </section>
+
+      <section id="tab-cycles" class="pane" aria-labelledby="cycle-title" hidden>
+        <div class="pane-head"><div><p class="eyebrow">02 / AN EXPERIMENT, NOT A DIAGNOSIS</p><h2 id="cycle-title">Ориентиры циклов</h2></div><div class="tiny-stamp">≈ NOT EXACT</div></div>
+        <div class="note-card"><strong>Что важно знать</strong><p>Сон состоит из чередующихся стадий N1, N2, N3 и REM. Циклы не идут строго по 90 минут, поэтому по одним часам нельзя угадать лёгкую фазу. Эти варианты — только для сравнения, а не для точного поиска момента пробуждения.</p></div>
+        <div class="cycle-controls"><div><label for="cycleEstimate">Условная длина цикла</label><select id="cycleEstimate"><option value="80">80 минут</option><option value="90" selected>90 минут</option><option value="100">100 минут</option></select></div><p>Пробуй сравнивать длительность сна. Сначала сохраняй достаточно часов, а уже потом экспериментируй со временем.</p></div>
+        <div class="cycle-cards">
+          <article class="cycle-card"><div class="cycle-top"><span>ПЯТЬ ЦИКЛОВ</span><span>05 ×</span></div><div class="cycle-number" id="fiveHours">7 ч 30 мин</div><div class="cycle-details"><div><span>В кровать</span><strong id="fiveBed">23:40</strong></div><div><span>Заснуть</span><strong id="fiveAsleep">00:00</strong></div></div><p class="cycle-comment" id="fiveNote">В пределах 7–9 часов, но не гарантирует лёгкое пробуждение.</p></article>
+          <article class="cycle-card"><div class="cycle-top"><span>ШЕСТЬ ЦИКЛОВ</span><span>06 ×</span></div><div class="cycle-number" id="sixHours">9 ч</div><div class="cycle-details"><div><span>В кровать</span><strong id="sixBed">22:10</strong></div><div><span>Заснуть</span><strong id="sixAsleep">22:30</strong></div></div><p class="cycle-comment" id="sixNote">В пределах 7–9 часов, но не гарантирует лёгкое пробуждение.</p></article>
+        </div>
+        <div class="hypno-box"><div class="hypno-head"><strong>КАК МЕНЯЮТСЯ ФАЗЫ</strong><span>УСЛОВНАЯ ИЛЛЮСТРАЦИЯ</span></div><div class="hypno-grid"><div class="hypno-labels"><span>Бодрств.</span><span>REM</span><span>Лёгкий</span><span>Глубокий</span></div><svg id="hypnoSvg" viewBox="0 0 640 150" role="img" aria-label="Иллюстрация колебаний стадий сна, не являющаяся личным прогнозом"><g stroke="currentColor" stroke-opacity=".12" stroke-width="1"><path d="M0 10H640 M0 50H640 M0 90H640 M0 130H640"/></g><path d="M5 10 L25 90 L60 125 L88 125 L106 90 L126 50 L146 50 L169 90 L187 118 L218 105 L237 78 L258 48 L288 50 L311 88 L330 109 L360 88 L386 46 L421 48 L442 88 L464 100 L492 67 L513 40 L555 45 L573 86 L602 49 L631 15" fill="none" stroke="#7762b2" stroke-width="5" stroke-linejoin="round" stroke-linecap="square"/></svg></div><p class="hypno-foot">Это схематичный рисунок, не данные о твоём сне. Браузер без специальных измерений не знает текущую стадию.</p></div>
+        <div class="note-card warning"><strong>Не сокращай сон ради кратности циклам.</strong><p>Шесть часов по «четырём циклам» не превращаются в полноценный сон. Приоритет — достаточная длительность и более-менее стабильное время подъёма.</p></div>
+      </section>
+
+      <section id="tab-journal" class="pane" aria-labelledby="journal-title" hidden>
+        <div class="pane-head"><div><p class="eyebrow">03 / HOW DID YOU FEEL?</p><h2 id="journal-title">Дневник пробуждений</h2></div><div class="tiny-stamp">LOCAL ONLY</div></div>
+        <p class="muted-intro">Отмечай реальные ночи и оценивай бодрость утром — это полезнее, чем пытаться угадать стадию по часам.</p>
+        <form id="journalForm" class="journal-form">
+          <div class="field"><label for="sleepDate">Дата пробуждения</label><input type="date" id="sleepDate" required></div>
+          <div class="field"><label for="wentToBed">Легла в кровать</label><input type="time" id="wentToBed" value="23:10" required></div>
+          <div class="field"><label for="fellAsleep">Примерно заснула</label><input type="time" id="fellAsleep" value="23:30" required></div>
+          <div class="field"><label for="wokeUp">Проснулась</label><input type="time" id="wokeUp" value="07:30" required></div>
+          <div class="field full"><label>Насколько легко было вставать?</label><div class="energy-picker" role="radiogroup" aria-label="Бодрость после сна">
+            <label><input name="energy" type="radio" value="1"><span>1<small>Тяжело</small></span></label>
+            <label><input name="energy" type="radio" value="2"><span>2<small>Сонно</small></span></label>
+            <label><input name="energy" type="radio" value="3" checked><span>3<small>Нормально</small></span></label>
+            <label><input name="energy" type="radio" value="4"><span>4<small>Бодро</small></span></label>
+            <label><input name="energy" type="radio" value="5"><span>5<small>Отлично</small></span></label>
+          </div></div>
+          <div class="field full"><label for="nightNote">Заметка (по желанию)</label><textarea id="nightNote" maxlength="400" rows="2" placeholder="Например: поздно пила кофе, просыпалась ночью..."></textarea></div>
+          <button class="primary full" type="submit">✚ Сохранить ночь</button>
+        </form>
+        <div class="stats-grid"><div class="stat-box"><span>НОЧЕЙ В ДНЕВНИКЕ</span><strong id="nightCount">0</strong></div><div class="stat-box"><span>СРЕДНИЙ СОН</span><strong id="avgSleep">—</strong></div><div class="stat-box"><span>СРЕДНЯЯ БОДРОСТЬ</span><strong id="avgEnergy">—</strong></div></div>
+        <div class="log-header"><h3>История</h3><span>НОВЫЕ СВЕРХУ</span></div><div id="journalList" class="journal-list"><div class="empty-state">Пока нет записей. ✦</div></div>
+      </section>
+
+      <section id="tab-settings" class="pane" aria-labelledby="settings-title" hidden>
+        <div class="pane-head"><div><p class="eyebrow">04 / SAFE & PRIVATE</p><h2 id="settings-title">Данные и установка</h2></div></div>
+        <div class="settings-block"><h3>Иконка на телефоне</h3><p>После размещения приложения на HTTPS-адресе открой ссылку в Chrome на Android → меню ⋮ → «Установить приложение» или «Добавить на главный экран».</p><button id="installButton" type="button" class="primary" hidden>▧ Установить SLEEP TIME</button><p class="small-text" id="installationState">При запуске из обычного HTML-файла все расчёты работают, но установка и автономная загрузка через PWA требуют HTTPS или localhost.</p></div>
+        <div class="settings-block"><h3>Где хранятся записи?</h3><p>Все настройки и записи сохраняются <strong>только в текущем браузере на этом устройстве</strong>. Сервер ничего не получает. Телефон и ПК пока не синхронизируются автоматически.</p><div class="action-bar"><button type="button" id="exportData">↓ Скачать копию JSON</button><label class="button-like" for="importFile">↑ Импортировать копию</label><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
+        <div class="settings-block"><h3>Опасности «умного будильника»</h3><p>Приложение <strong>не отслеживает фазы</strong> и <strong>не звонит как будильник</strong>: браузер может быть приостановлен при блокировке телефона. Для обязательного подъёма используй стандартный будильник или рассветный светильник.</p></div>
+        <div class="settings-block"><h3>Сброс</h3><p>Полностью удалить дневник и вернуть настройки по умолчанию на этом устройстве.</p><button type="button" id="resetData" class="danger">Удалить все локальные данные</button></div>
+        <div class="references"><p class="eyebrow">ИСТОЧНИКИ И ОГРАНИЧЕНИЯ</p><a href="https://www.nhlbi.nih.gov/health/sleep/stages-of-sleep" target="_blank" rel="noopener noreferrer">NIH: стадии и циклы сна ↗</a><a href="https://pubmed.ncbi.nlm.nih.gov/39460013/" target="_blank" rel="noopener noreferrer">Исследование точности трекеров фаз сна ↗</a><a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable" target="_blank" rel="noopener noreferrer">MDN: установка PWA ↗</a></div>
+      </section>
+    </main>
+    <footer><span>☾ ANKO / LITTLE UTILITIES</span><span>NO TRACKING · OFFLINE-FIRST</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
